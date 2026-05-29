@@ -6,18 +6,18 @@
     <title>Web3 智能合約互動練習</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.7.0/ethers.umd.min.js"></script>
     <style>
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 40px; background-color: #f4f6f9; color: #333; }
-        .container { max-width: 600px; margin: auto; padding: 30px; border-radius: 12px; background: #fff; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
-        h2 { text-align: center; color: #2c3e50; border-bottom: 2px solid #3498db; padding-bottom: 10px; }
-        h3 { color: #2980b9; margin-top: 25px; }
-        button { padding: 12px 24px; font-size: 15px; cursor: pointer; border: none; border-radius: 6px; background-color: #3498db; color: white; font-weight: bold; transition: background 0.2s; width: 100%; margin-top: 10px; }
-        button:hover { background-color: #2980b9; }
-        #connectButton { background-color: #e67e22; }
-        #connectButton:hover { background-color: #d35400; }
-        input { padding: 12px; font-size: 16px; width: calc(100% - 26px); border: 1px solid #ccc; border-radius: 6px; margin-top: 10px; box-sizing: border-box; }
-        .status { margin-top: 25px; padding: 15px; background-color: #e8f4fd; border-left: 5px solid #3498db; border-radius: 4px; font-weight: bold; word-break: break-all; }
-        hr { border: 0; height: 1px; background: #eee; margin: 25px 0; }
-        span { font-family: monospace; background: #eee; padding: 2px 6px; border-radius: 4px; font-size: 0.9em; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; margin: 40px; background-color: #f4f6f9; color: #333; }
+        .container { max-width: 500px; margin: auto; padding: 30px; border-radius: 12px; background: #fff; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        h2 { text-align: center; color: #2c3e50; border-bottom: 2px solid #e67e22; padding-bottom: 10px; margin-top: 0; }
+        h3 { color: #2980b9; margin-top: 25px; margin-bottom: 10px; }
+        button { padding: 12px; font-size: 16px; cursor: pointer; border: none; border-radius: 6px; background-color: #e67e22; color: white; font-weight: bold; width: 100%; margin-top: 10px; transition: background 0.2s; }
+        button:hover { background-color: #d35400; }
+        .blue-btn { background-color: #3498db; }
+        .blue-btn:hover { background-color: #2980b9; }
+        input { padding: 12px; font-size: 16px; width: 100%; box-sizing: border-box; margin-top: 10px; border: 1px solid #ccc; border-radius: 6px; }
+        .status { margin-top: 20px; padding: 15px; background-color: #e8f4fd; border-left: 5px solid #3498db; border-radius: 4px; font-weight: bold; word-break: break-all; }
+        hr { margin: 25px 0; border: 0; border-top: 1px solid #eee; }
+        span.address { font-family: monospace; background: #eee; padding: 3px 6px; border-radius: 4px; font-size: 0.9em; }
     </style>
 </head>
 <body>
@@ -25,39 +25,38 @@
 <div class="container">
     <h2>Web3 智能合約互動練習</h2>
     
-    <button id="connectButton">第一步：連接 MetaMask 錢包</button>
-    <p style="margin-top: 15px;">當前錢包地址: <br><span id="walletAddress">未連接</span></p>
+    <button id="connectButton" onclick="connectWallet()">第一步：連接 MetaMask 錢包</button>
+    <p style="margin-top: 15px;">當前錢包地址: <br><span id="walletAddress" class="address">未連接</span></p>
     
     <hr>
     
     <h3>1. 讀取合約目前的變數值</h3>
-    <button id="getValueButton">讀取數值</button>
-    <p style="margin-top: 15px;">合約當前數值: <span id="currentValue">未知</span></p>
+    <button class="blue-btn" id="getValueButton" onclick="getContractValue()">讀取數值</button>
+    <p style="margin-top: 15px;">合約當前數值: <strong id="currentValue" style="font-size: 1.2em; color: #e74c3c;">未知</strong></p>
     
     <hr>
     
     <h3>2. 改變合約變數值 (過關條件)</h3>
     <input type="number" id="newValueInput" placeholder="請輸入想改變的數字">
-    <button id="setValueButton">發送交易（寫入區塊鏈）</button>
+    <button class="blue-btn" id="setValueButton" onclick="setContractValue()">發送交易（寫入區塊鏈）</button>
     
-    <div class="status" id="statusMessage">系統提示：請先點擊上方按鈕連接錢包。</div>
+    <div class="status" id="statusMessage">系統提示：請點擊上方橘色按鈕連接錢包。</div>
 </div>
 
 <script>
-    // 你的合約地址（已自動代入）
-    const contractAddress = "0x867c0c4d30b672bbc0223d24974b245ff1d41473"; 
+    // 你的全新合約地址
+    const contractAddress = "0x5f91C6797CCfBDf4f6B99c6A5751EC9093Fc1e0c"; 
     
-    // 你的合約 ABI（已自動代入）
+    // 你剛剛貼給我的最新 ABI 陣列
     const contractABI = [
         {
-            "inputs": [],
-            "name": "get",
-            "outputs": [{"internalType": "uint256","name": "","type": "uint256"}],
-            "stateMutability": "view",
-            "type": "function"
-        },
-        {
-            "inputs": [{"internalType": "uint256","name": "x","type": "uint256"}],
+            "inputs": [
+                {
+                    "internalType": "uint256",
+                    "name": "x",
+                    "type": "uint256"
+                }
+            ],
             "name": "set",
             "outputs": [],
             "stateMutability": "nonpayable",
@@ -65,8 +64,27 @@
         },
         {
             "inputs": [],
+            "name": "get",
+            "outputs": [
+                {
+                    "internalType": "uint256",
+                    "name": "",
+                    "type": "uint256"
+                }
+            ],
+            "stateMutability": "view",
+            "type": "function"
+        },
+        {
+            "inputs": [],
             "name": "storedData",
-            "outputs": [{"internalType": "uint256","name": "","type": "uint256"}],
+            "outputs": [
+                {
+                    "internalType": "uint256",
+                    "name": "",
+                    "type": "uint256"
+                }
+            ],
             "stateMutability": "view",
             "type": "function"
         }
@@ -76,13 +94,77 @@
     let signer;
     let contract;
 
-    // 初始化與連接錢包
+    // 1. 連接錢包功能
     async function connectWallet() {
+        console.log("連線按鈕被按下了！");
         if (window.ethereum) {
             try {
-                provider = new ethers.BrowserProvider(window.ethereum);
-                await window.ethereum.request({ method: 'eth_requestAccounts' });
-                signer = await provider.getSigner();
-                const address = await signer.getAddress();
+                // 觸發 MetaMask 彈出視窗請求連線
+                const accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
+                console.log("連線成功，錢包地址:", accounts[0]);
                 
-                document.getElementById('walletAddress').innerText = address;
+                provider = new ethers.BrowserProvider(window.ethereum);
+                signer = await provider.getSigner();
+                
+                // 將地址顯示在網頁畫面上
+                document.getElementById('walletAddress').innerText = accounts[0];
+                document.getElementById('statusMessage').innerText = "錢包連接成功！您可以開始進行讀寫互動了。";
+                
+                // 成功初始化合約物件
+                contract = new ethers.Contract(contractAddress, contractABI, signer);
+            } catch (error) {
+                console.error(error);
+                document.getElementById('statusMessage').innerText = "連線失敗: " + error.message;
+            }
+        } else {
+            alert("未偵測到 MetaMask 錢包，請確認瀏覽器已安裝擴充功能並開啟！");
+        }
+    }
+
+    // 2. 讀取合約數據 (View Function)
+    async function getContractValue() {
+        if (!contract) {
+            document.getElementById('statusMessage').innerText = "請先連接錢包！";
+            return;
+        }
+        try {
+            document.getElementById('statusMessage').innerText = "正在從區塊鏈讀取數據...";
+            const value = await contract.get();
+            document.getElementById('currentValue').innerText = value.toString();
+            document.getElementById('statusMessage').innerText = "數據讀取成功！";
+        } catch (error) {
+            console.error(error);
+            document.getElementById('statusMessage').innerText = "讀取失敗: " + error.message;
+        }
+    }
+
+    // 3. 寫入/改變合約數據 (Write Function)
+    async function setContractValue() {
+        if (!contract) {
+            document.getElementById('statusMessage').innerText = "請先連接錢包！";
+            return;
+        }
+        const newValue = document.getElementById('newValueInput').value;
+        if (!newValue) {
+            document.getElementById('statusMessage').innerText = "請先輸入數字！";
+            return;
+        }
+        try {
+            document.getElementById('statusMessage').innerText = "請在 MetaMask 視窗確認交易...";
+            
+            // 呼叫合約的 set 功能
+            const tx = await contract.set(newValue);
+            document.getElementById('statusMessage').innerText = "交易已送出，等待區塊鏈打包確認中...\nTx Hash: " + tx.hash;
+            
+            // 等待區塊鏈確認交易
+            await tx.wait();
+            document.getElementById('statusMessage').innerText = "🎉 區塊鏈寫入變更成功！請重新點擊「讀取數值」按鈕確認。";
+        } catch (error) {
+            console.error(error);
+            document.getElementById('statusMessage').innerText = "交易失敗或取消: " + error.message;
+        }
+    }
+</script>
+
+</body>
+</html>
